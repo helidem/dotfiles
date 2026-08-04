@@ -8,6 +8,7 @@ ZSH_THEME="robbyrussell"
 plugins=(
   git
   zsh-autosuggestions
+  zsh-syntax-highlighting  # must stay last
 )
 
 source "$ZSH/oh-my-zsh.sh"

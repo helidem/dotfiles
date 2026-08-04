@@ -6,7 +6,7 @@ Personal toolbox for fresh Linux installs.
 
 - **zsh** (set as default shell)
 - **oh-my-zsh**
-- **zsh-autosuggestions** plugin
+- **zsh-autosuggestions** and **zsh-syntax-highlighting** plugins
 - Symlinks `zsh/.zshrc` → `~/.zshrc` (existing file is backed up as `~/.zshrc.pre-dotfiles`)
 
 Supports apt, dnf, pacman and zypper based distros.

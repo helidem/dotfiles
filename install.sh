@@ -69,8 +69,8 @@ clone_plugin() {
 
 install_plugins() {
   clone_plugin https://github.com/zsh-users/zsh-autosuggestions zsh-autosuggestions
-  # Add more plugins here, then add them to plugins=(...) in zsh/.zshrc, e.g.:
-  # clone_plugin https://github.com/zsh-users/zsh-syntax-highlighting zsh-syntax-highlighting
+  clone_plugin https://github.com/zsh-users/zsh-syntax-highlighting zsh-syntax-highlighting
+  # Add more plugins here, then add them to plugins=(...) in zsh/.zshrc
 }
 
 # --- 4. Symlink dotfiles --------------------------------------------------
