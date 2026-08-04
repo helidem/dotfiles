@@ -14,7 +14,7 @@ Supports apt, dnf, pacman and zypper based distros.
 ## Install
 
 ```sh
-git clone <your-repo-url> ~/dotfiles
+git clone https://github.com/helidem/dotfiles ~/dotfiles
 ~/dotfiles/install.sh
 exec zsh
 ```
