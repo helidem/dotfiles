@@ -17,14 +17,25 @@ warn()  { printf '\033[1;33m[!]\033[0m %s\n' "$*"; }
 
 # --- 1. Packages ---------------------------------------------------------
 
+# Entries are "binary:package" — they differ for e.g. wl-clipboard (wl-copy).
 install_packages() {
-  local pkgs=(zsh git curl tmux)
-  local missing=()
+  local pkgs=(zsh:zsh git:git curl:curl tmux:tmux)
+
+  # A clipboard helper lets tmux copy to the real clipboard. Only useful with a
+  # graphical session — on a headless box tmux falls back to OSC 52.
+  if [ -n "${WAYLAND_DISPLAY:-}" ]; then
+    pkgs+=(wl-copy:wl-clipboard)
+  elif [ -n "${DISPLAY:-}" ]; then
+    pkgs+=(xclip:xclip)
+  fi
+
+  local missing=() bin pkg
   for p in "${pkgs[@]}"; do
-    command -v "$p" >/dev/null 2>&1 || missing+=("$p")
+    bin="${p%%:*}"; pkg="${p##*:}"
+    command -v "$bin" >/dev/null 2>&1 || missing+=("$pkg")
   done
   if [ ${#missing[@]} -eq 0 ]; then
-    ok "Packages already installed: ${pkgs[*]}"
+    ok "Packages already installed: ${pkgs[*]%%:*}"
     return
   fi
 

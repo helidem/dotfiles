@@ -47,6 +47,24 @@ Handy defaults: mouse on, 50k lines of scrollback, windows/panes numbered from
 1 and renumbered on close, vi copy-mode keys, splits inherit the current
 directory, and `prefix + r` reloads the config.
 
+### Copying
+
+`prefix + [` enters copy mode, **Space** starts the selection, **Enter** copies
+and exits (`v` / `y` do the same). `C-v` toggles a block selection. With the
+mouse: drag to select, double-click a word, triple-click a line — each copies on
+release. Hold **Shift** while dragging to bypass tmux and use your terminal's
+own selection.
+
+Copied text goes to the real system clipboard by two independent routes, so at
+least one works anywhere:
+
+- `set-clipboard on` makes tmux emit OSC 52, which reaches the clipboard through
+  the terminal — including over SSH. tmux's default (`external`) does *not* do
+  this, which is why copy-mode copies otherwise seem to vanish.
+- If `wl-copy`, `xclip`, `xsel` or `pbcopy` is present it's piped to as well.
+  `install.sh` installs `wl-clipboard` on Wayland or `xclip` on X11, and skips
+  it on headless machines where OSC 52 is the only option anyway.
+
 ## Machine-specific config
 
 Anything local to one machine (secrets, work stuff, one-off paths) goes in
