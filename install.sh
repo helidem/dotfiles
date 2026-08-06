@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Bootstrap a fresh Linux system: zsh + oh-my-zsh + plugins + dotfiles symlinks.
+# Bootstrap a fresh Linux system: zsh + oh-my-zsh + plugins + tmux + symlinks.
 # Idempotent: safe to re-run anytime.
 #
 # Usage:
@@ -18,7 +18,7 @@ warn()  { printf '\033[1;33m[!]\033[0m %s\n' "$*"; }
 # --- 1. Packages ---------------------------------------------------------
 
 install_packages() {
-  local pkgs=(zsh git curl)
+  local pkgs=(zsh git curl tmux)
   local missing=()
   for p in "${pkgs[@]}"; do
     command -v "$p" >/dev/null 2>&1 || missing+=("$p")
@@ -91,6 +91,7 @@ link() {
 
 link_dotfiles() {
   link "$DOTFILES/zsh/.zshrc" "$HOME/.zshrc"
+  link "$DOTFILES/tmux/.tmux.conf" "$HOME/.tmux.conf"
 }
 
 # --- 5. Default shell -----------------------------------------------------
