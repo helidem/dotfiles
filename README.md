@@ -8,7 +8,8 @@ Personal toolbox for fresh Linux installs.
 - **oh-my-zsh**
 - **zsh-autosuggestions** and **zsh-syntax-highlighting** plugins
 - **tmux**, configured to always run zsh inside every pane
-- **zellij** (latest release, installed to `~/.local/bin`)
+- **zellij** (latest release, installed to `~/.local/bin`), with
+  `zellij/config.kdl` symlinked to `~/.config/zellij/config.kdl`
 - **JetBrainsMono Nerd Font** (installed to `~/.local/share/fonts` — select
   *JetBrainsMono Nerd Font* in your terminal emulator)
 - **MATE Terminal profile** "Zellij" (if `mate-terminal` is installed, e.g.
@@ -38,6 +39,10 @@ dotfiles/
 │   └── .zshrc      # symlinked to ~/.zshrc
 ├── tmux/
 │   └── .tmux.conf  # symlinked to ~/.tmux.conf
+├── zellij/
+│   └── config.kdl  # symlinked to ~/.config/zellij/config.kdl
+├── bin/
+│   └── clipcopy    # clipboard helper, linked to /usr/local/bin
 └── README.md
 ```
 
@@ -70,6 +75,23 @@ least one works anywhere:
 - If `wl-copy`, `xclip`, `xsel` or `pbcopy` is present it's piped to as well.
   `install.sh` installs `wl-clipboard` on Wayland or `xclip` on X11, and skips
   it on headless machines where OSC 52 is the only option anyway.
+
+## zellij
+
+### Copying
+
+Select with the mouse: the text is copied when you release the button. Hold
+**Shift** while dragging to use MATE Terminal's own selection instead.
+
+zellij copies with OSC 52 by default, which MATE Terminal (VTE) ignores — so
+copies never reached the clipboard. `config.kdl` sets
+`copy_command "clipcopy"`: `bin/clipcopy` pipes to `wl-copy` (Wayland),
+`xclip` or `xsel` (X11), or `pbcopy` (macOS). `install.sh` links it into
+`/usr/local/bin` (always on `PATH`, however zellij is launched) and installs
+`xclip` / `wl-clipboard` when run from a graphical session.
+
+Over SSH there is no local display, so `clipcopy` can't reach your clipboard:
+use Shift + drag there.
 
 ## MATE Terminal
 
