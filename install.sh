@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
 # Bootstrap a fresh Linux system: zsh + oh-my-zsh + plugins + tmux + zellij +
-# JetBrainsMono Nerd Font + symlinks.
+# JetBrainsMono Nerd Font + MATE Terminal profile + symlinks.
 # Idempotent: safe to re-run anytime.
 #
 # Usage:
@@ -133,7 +133,48 @@ install_nerd_font() {
   ok "${name} Nerd Font installed to $dest"
 }
 
-# --- 6. Symlink dotfiles --------------------------------------------------
+# --- 6. MATE Terminal profile -------------------------------------------
+
+# Adds a "Zellij" profile (runs zellij, JetBrainsMono Nerd Font) and makes it
+# the default. Only on desktops that have mate-terminal (e.g. Parrot OS).
+MATE_PROFILE=zellij
+
+configure_mate_terminal() {
+  if ! command -v mate-terminal >/dev/null 2>&1; then
+    ok "mate-terminal not found — skipping profile"
+    return
+  fi
+  if ! command -v gsettings >/dev/null 2>&1 || [ -z "${DBUS_SESSION_BUS_ADDRESS:-}" ]; then
+    warn "No desktop session (gsettings/D-Bus) — re-run install.sh from a MATE session to add the terminal profile"
+    return
+  fi
+
+  local zellij_bin
+  zellij_bin="$(command -v zellij || echo "$HOME/.local/bin/zellij")"
+
+  info "Configuring MATE Terminal profile: $MATE_PROFILE"
+  local schema="org.mate.terminal.profile:/org/mate/terminal/profiles/$MATE_PROFILE/"
+  gsettings set "$schema" visible-name 'Zellij'
+  gsettings set "$schema" use-custom-command true
+  gsettings set "$schema" custom-command "$zellij_bin"
+  gsettings set "$schema" use-system-font false
+  gsettings set "$schema" font 'JetBrainsMono Nerd Font 12'
+
+  # Register the profile (keep existing ones) and make it the default.
+  local list
+  list="$(gsettings get org.mate.terminal.global profile-list)"
+  if [[ "$list" != *"'$MATE_PROFILE'"* ]]; then
+    case "$list" in
+      *"[]") list="['$MATE_PROFILE']" ;;
+      *)     list="${list%]}, '$MATE_PROFILE']" ;;
+    esac
+    gsettings set org.mate.terminal.global profile-list "$list"
+  fi
+  gsettings set org.mate.terminal.global default-profile "$MATE_PROFILE"
+  ok "MATE Terminal default profile: Zellij (JetBrainsMono Nerd Font)"
+}
+
+# --- 7. Symlink dotfiles --------------------------------------------------
 
 link() {
   local src="$1" dest="$2"
@@ -154,7 +195,7 @@ link_dotfiles() {
   link "$DOTFILES/tmux/.tmux.conf" "$HOME/.tmux.conf"
 }
 
-# --- 7. Default shell -----------------------------------------------------
+# --- 8. Default shell -----------------------------------------------------
 
 set_default_shell() {
   local zsh_path
@@ -174,6 +215,7 @@ install_ohmyzsh
 install_plugins
 install_zellij
 install_nerd_font
+configure_mate_terminal
 link_dotfiles
 set_default_shell
 
