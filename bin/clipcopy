@@ -1,0 +1,18 @@
+#!/bin/sh
+# clipcopy — copy stdin to the system clipboard with whatever helper exists.
+# Used as zellij's copy_command (MATE Terminal / VTE ignores OSC 52, which is
+# zellij's default way of copying). Output is discarded so the helper, which
+# forks to keep owning the selection, never blocks the caller.
+
+if [ -n "$WAYLAND_DISPLAY" ] && command -v wl-copy >/dev/null 2>&1; then
+  exec wl-copy >/dev/null 2>&1
+elif [ -n "$DISPLAY" ] && command -v xclip >/dev/null 2>&1; then
+  exec xclip -selection clipboard -in >/dev/null 2>&1
+elif [ -n "$DISPLAY" ] && command -v xsel >/dev/null 2>&1; then
+  exec xsel --clipboard --input >/dev/null 2>&1
+elif command -v pbcopy >/dev/null 2>&1; then
+  exec pbcopy
+fi
+
+echo "clipcopy: no clipboard helper (wl-copy, xclip, xsel, pbcopy) or no display" >&2
+exit 1

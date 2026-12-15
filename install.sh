@@ -186,6 +186,7 @@ link() {
     warn "Backing up existing $dest -> $dest.pre-dotfiles"
     mv "$dest" "$dest.pre-dotfiles"
   fi
+  mkdir -p "$(dirname "$dest")"
   ln -sfn "$src" "$dest"
   ok "Linked $dest -> $src"
 }
@@ -193,6 +194,22 @@ link() {
 link_dotfiles() {
   link "$DOTFILES/zsh/.zshrc" "$HOME/.zshrc"
   link "$DOTFILES/tmux/.tmux.conf" "$HOME/.tmux.conf"
+  link "$DOTFILES/zellij/config.kdl" "$HOME/.config/zellij/config.kdl"
+  link_clipcopy
+}
+
+# zellij runs its copy_command with the PATH it was started with, which for a
+# terminal-profile launch may not include ~/.local/bin — /usr/local/bin always
+# is, so the helper goes there.
+link_clipcopy() {
+  local src="$DOTFILES/bin/clipcopy" dest=/usr/local/bin/clipcopy
+  if [ "$(readlink -f "$dest" 2>/dev/null)" = "$(readlink -f "$src")" ]; then
+    ok "Already linked: $dest"
+    return
+  fi
+  info "Linking $dest (needs sudo)"
+  sudo ln -sfn "$src" "$dest"
+  ok "Linked $dest -> $src"
 }
 
 # --- 8. Default shell -----------------------------------------------------

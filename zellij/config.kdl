@@ -1,0 +1,14 @@
+// ~/.config/zellij/config.kdl — managed by ~/dotfiles
+// Only overrides are listed; everything else uses zellij's defaults
+// (see `zellij setup --dump-config`).
+
+// --- Clipboard -----------------------------------------------------------
+// zellij copies with OSC 52 by default, which MATE Terminal (VTE) ignores, so
+// copies never reached the clipboard. Pipe them to a real helper instead:
+// clipcopy (dotfiles/bin) picks wl-copy, xclip or xsel. It's linked into
+// /usr/local/bin so it's on PATH however zellij was launched.
+copy_command "clipcopy"
+
+// Mouse selection copies as soon as the button is released.
+mouse_mode true
+copy_on_select true
