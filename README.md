@@ -8,6 +8,9 @@ Personal toolbox for fresh Linux installs.
 - **oh-my-zsh**
 - **zsh-autosuggestions** and **zsh-syntax-highlighting** plugins
 - **tmux**, configured to always run zsh inside every pane
+- **zellij** (latest release, installed to `~/.local/bin`)
+- **JetBrainsMono Nerd Font** (installed to `~/.local/share/fonts` — select
+  *JetBrainsMono Nerd Font* in your terminal emulator)
 - Symlinks `zsh/.zshrc` → `~/.zshrc` and `tmux/.tmux.conf` → `~/.tmux.conf`
   (an existing file is backed up as e.g. `~/.zshrc.pre-dotfiles`)
 
@@ -64,6 +67,12 @@ least one works anywhere:
 - If `wl-copy`, `xclip`, `xsel` or `pbcopy` is present it's piped to as well.
   `install.sh` installs `wl-clipboard` on Wayland or `xclip` on X11, and skips
   it on headless machines where OSC 52 is the only option anyway.
+
+## Shell functions
+
+- `install_bh` — installs BloodHound CE: starts Docker, downloads the latest
+  `bloodhound-cli` into `~/bloodhound` and runs `sudo ./bloodhound-cli install`.
+  The CLI stays there for later use (`bloodhound-cli up`, `down`, `resetpwd`…).
 
 ## Machine-specific config
 
