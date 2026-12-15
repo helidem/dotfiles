@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 #
-# Bootstrap a fresh Linux system: zsh + oh-my-zsh + plugins + tmux + symlinks.
+# Bootstrap a fresh Linux system: zsh + oh-my-zsh + plugins + tmux + zellij +
+# JetBrainsMono Nerd Font + symlinks.
 # Idempotent: safe to re-run anytime.
 #
 # Usage:
@@ -19,7 +20,7 @@ warn()  { printf '\033[1;33m[!]\033[0m %s\n' "$*"; }
 
 # Entries are "binary:package" — they differ for e.g. wl-clipboard (wl-copy).
 install_packages() {
-  local pkgs=(zsh:zsh git:git curl:curl tmux:tmux)
+  local pkgs=(zsh:zsh git:git curl:curl tmux:tmux unzip:unzip fc-cache:fontconfig)
 
   # A clipboard helper lets tmux copy to the real clipboard. Only useful with a
   # graphical session — on a headless box tmux falls back to OSC 52.
@@ -84,7 +85,55 @@ install_plugins() {
   # Add more plugins here, then add them to plugins=(...) in zsh/.zshrc
 }
 
-# --- 4. Symlink dotfiles --------------------------------------------------
+# --- 4. Zellij -----------------------------------------------------------
+
+# Latest static (musl) build from GitHub releases, dropped into ~/.local/bin.
+install_zellij() {
+  if command -v zellij >/dev/null 2>&1 || [ -x "$HOME/.local/bin/zellij" ]; then
+    ok "zellij already installed"
+    return
+  fi
+
+  local arch
+  case "$(uname -m)" in
+    x86_64|amd64)  arch=x86_64 ;;
+    aarch64|arm64) arch=aarch64 ;;
+    *) warn "No zellij build for $(uname -m) — skipping"; return ;;
+  esac
+
+  info "Installing zellij ($arch)"
+  mkdir -p "$HOME/.local/bin"
+  curl -fsSL "https://github.com/zellij-org/zellij/releases/latest/download/zellij-${arch}-unknown-linux-musl.tar.gz" \
+    | tar -xz -C "$HOME/.local/bin" zellij
+  chmod +x "$HOME/.local/bin/zellij"
+  ok "zellij installed to ~/.local/bin/zellij"
+}
+
+# --- 5. Nerd Font ---------------------------------------------------------
+
+# JetBrainsMono Nerd Font, installed per-user in ~/.local/share/fonts.
+# Select "JetBrainsMono Nerd Font" in your terminal emulator afterwards.
+install_nerd_font() {
+  local name=JetBrainsMono
+  local dest="$HOME/.local/share/fonts/${name}NerdFont"
+  if [ -d "$dest" ] && ls "$dest"/*.ttf >/dev/null 2>&1; then
+    ok "${name} Nerd Font already installed"
+    return
+  fi
+
+  info "Installing ${name} Nerd Font"
+  local tmp
+  tmp="$(mktemp -d)"
+  curl -fsSL -o "$tmp/$name.zip" \
+    "https://github.com/ryanoasis/nerd-fonts/releases/latest/download/$name.zip"
+  mkdir -p "$dest"
+  unzip -oq "$tmp/$name.zip" '*.ttf' -d "$dest"
+  rm -rf "$tmp"
+  command -v fc-cache >/dev/null 2>&1 && fc-cache -f "$dest" >/dev/null
+  ok "${name} Nerd Font installed to $dest"
+}
+
+# --- 6. Symlink dotfiles --------------------------------------------------
 
 link() {
   local src="$1" dest="$2"
@@ -105,7 +154,7 @@ link_dotfiles() {
   link "$DOTFILES/tmux/.tmux.conf" "$HOME/.tmux.conf"
 }
 
-# --- 5. Default shell -----------------------------------------------------
+# --- 7. Default shell -----------------------------------------------------
 
 set_default_shell() {
   local zsh_path
@@ -123,6 +172,8 @@ set_default_shell() {
 install_packages
 install_ohmyzsh
 install_plugins
+install_zellij
+install_nerd_font
 link_dotfiles
 set_default_shell
 
